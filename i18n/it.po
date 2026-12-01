@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kanshi-gtk4 0.5.0\n"
 "Report-Msgid-Bugs-To: https://github.com/grigio/kanshi-gtk4/issues\n"
-"POT-Creation-Date: 2026-12-01 23:46+0100\n"
+"POT-Creation-Date: 2026-12-02 00:03+0100\n"
 "PO-Revision-Date: 2026-12-01 23:44+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -146,6 +146,21 @@ msgstr ""
 msgid "The display state changed after saving."
 msgstr "Lo stato dei display è cambiato dopo il salvataggio."
 
+#: src/apply.rs:551
+msgid "kanshi is not installed; this layout will not re-apply at login."
+msgstr ""
+"kanshi non è installato: questo layout non verrà riapplicato all'accesso."
+
+#: src/apply.rs:555
+msgid "kanshi is not running; the layout will apply now but not at login."
+msgstr ""
+"kanshi non è in esecuzione: il layout verrà applicato ora ma non all'accesso."
+
+#: src/apply.rs:559
+msgid "The kanshi config is not writable; the layout will not be saved."
+msgstr ""
+"La configurazione di kanshi non è scrivibile: il layout non verrà salvato."
+
 #: src/backend/native.rs:152 src/backend/native.rs:469
 msgid "the compositor advertised a head without a name"
 msgstr "il compositor ha segnalato un output senza nome"
@@ -240,6 +255,56 @@ msgstr "I display sono cambiati durante l'applicazione, riprova ({message})"
 #, rust-format
 msgid "wlr-randr failed: {message}"
 msgstr "wlr-randr non riuscito: {message}"
+
+#: src/kanshi/ctl.rs:49
+#, rust-format
+msgid "kanshi running · current profile: {profile}"
+msgstr "kanshi in esecuzione · profilo attuale: {profile}"
+
+#: src/kanshi/ctl.rs:52
+msgid "kanshi running"
+msgstr "kanshi in esecuzione"
+
+#: src/kanshi/ctl.rs:55
+msgid ""
+"kanshi not running · this layout applies now but will not re-apply at login"
+msgstr ""
+"kanshi non in esecuzione · questo layout viene applicato ora ma non verrà "
+"riapplicato all'accesso"
+
+#: src/kanshi/ctl.rs:57
+msgid "kanshi not installed · this layout applies now but will not persist"
+msgstr ""
+"kanshi non installato · questo layout viene applicato ora ma non verrà "
+"salvato"
+
+#: src/kanshi/ctl.rs:101
+#, rust-format
+msgid "kanshictl reload failed: {error}"
+msgstr "ricaricamento di kanshictl non riuscito: {error}"
+
+#: src/kanshi/ctl.rs:119
+msgid "generated profiles cannot be written"
+msgstr "impossibile scrivere i profili generati"
+
+#: src/kanshi/ctl.rs:133
+#, rust-format
+msgid "kanshictl status failed: {error}"
+msgstr "kanshictl status non riuscito: {error}"
+
+#: src/kanshi/ctl.rs:158
+#, rust-format
+msgid ""
+"kanshi reads {effective} but the app writes {managed}; applying through the "
+"native protocol"
+msgstr ""
+"kanshi legge {effective} ma l'app scrive {managed}: applicazione tramite il "
+"protocollo nativo"
+
+#: src/kanshi/ctl.rs:168
+#, rust-format
+msgid "{path} is not writable, applying through the native protocol"
+msgstr "{path} non è scrivibile, applicazione tramite il protocollo nativo"
 
 #: src/model/layout.rs:71
 msgid "Laptop only"

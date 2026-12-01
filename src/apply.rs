@@ -547,11 +547,17 @@ pub fn revert(tx: &PreparedTx) -> Result<RestoreReport> {
 /// Human readable warning about persistence, used before the countdown.
 pub fn persistence_hint(tx: &PreparedTx) -> Option<String> {
     if !tx.kanshi_installed {
-        Some("kanshi is not installed; this layout will not re-apply at login.".into())
+        Some(tr!(
+            "kanshi is not installed; this layout will not re-apply at login."
+        ))
     } else if !tx.kanshi_running {
-        Some("kanshi is not running; the layout will apply now but not at login.".into())
+        Some(tr!(
+            "kanshi is not running; the layout will apply now but not at login."
+        ))
     } else if !tx.config_writable {
-        Some("The kanshi config is not writable; the layout will not be saved.".into())
+        Some(tr!(
+            "The kanshi config is not writable; the layout will not be saved."
+        ))
     } else {
         None
     }

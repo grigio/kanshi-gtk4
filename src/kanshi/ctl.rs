@@ -5,6 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use crate::tr;
 use crate::util;
 
 pub const ENV_KANSHICTL: &str = "KANSHI_GTK4_KANSHICTL";
@@ -44,14 +45,16 @@ impl KanshiInfo {
     pub fn status_text(&self) -> String {
         let base = if self.installed && self.running {
             match &self.current_profile {
-                Some(profile) => format!("kanshi running · current profile: {profile}"),
-                None => "kanshi running".to_string(),
+                Some(profile) => tr!(
+                    "kanshi running · current profile: {profile}",
+                    profile = profile
+                ),
+                None => tr!("kanshi running"),
             }
         } else if self.installed {
-            "kanshi not running · this layout applies now but will not re-apply at login"
-                .to_string()
+            tr!("kanshi not running · this layout applies now but will not re-apply at login")
         } else {
-            "kanshi not installed · this layout applies now but will not persist".to_string()
+            tr!("kanshi not installed · this layout applies now but will not persist")
         };
         match &self.note {
             Some(note) => format!("{base} · {note}"),
@@ -92,7 +95,13 @@ impl KanshiClient {
     pub fn reload(&self) -> Result<()> {
         let out = util::run_command(&self.program, &["reload".into()], Duration::from_secs(8))?;
         if !out.success() {
-            bail!("kanshictl reload failed: {}", out.error_message());
+            bail!(
+                "{}",
+                tr!(
+                    "kanshictl reload failed: {error}",
+                    error = out.error_message()
+                )
+            );
         }
         Ok(())
     }
@@ -107,7 +116,7 @@ impl KanshiClient {
             ..KanshiInfo::default()
         };
         if !installed {
-            info.note = Some("generated profiles cannot be written".into());
+            info.note = Some(tr!("generated profiles cannot be written"));
             return info;
         }
         match self.status() {
@@ -120,7 +129,10 @@ impl KanshiClient {
             }
             Err(err) => {
                 info.running = false;
-                info.note = Some(format!("kanshictl status failed: {err:#}"));
+                info.note = Some(tr!(
+                    "kanshictl status failed: {error}",
+                    error = format!("{err:#}")
+                ));
             }
         }
 
@@ -142,19 +154,19 @@ impl KanshiClient {
                 if let Some(effective) = effective_config(pid) {
                     if !same_path(&effective, managed_config) {
                         info.custom_config = Some(effective.clone());
-                        info.note = Some(format!(
-                            "kanshi reads {} but the app writes {}; applying through the native protocol",
-                            effective.display(),
-                            managed_config.display()
+                        info.note = Some(tr!(
+                            "kanshi reads {effective} but the app writes {managed}; applying through the native protocol",
+                            effective = effective.display(),
+                            managed = managed_config.display()
                         ));
                     }
                 }
             }
         }
         if info.running && !info.config_writable {
-            info.note = Some(format!(
-                "{} is not writable, applying through the native protocol",
-                managed_config.display()
+            info.note = Some(tr!(
+                "{path} is not writable, applying through the native protocol",
+                path = managed_config.display()
             ));
         }
         info.engine_usable = info.running

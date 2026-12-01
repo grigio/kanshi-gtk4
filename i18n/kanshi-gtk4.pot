@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kanshi-gtk4 0.5.0\n"
 "Report-Msgid-Bugs-To: https://github.com/grigio/kanshi-gtk4/issues\n"
-"POT-Creation-Date: 2026-12-01 23:46+0100\n"
+"POT-Creation-Date: 2026-12-02 00:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -126,6 +126,18 @@ msgstr ""
 msgid "The display state changed after saving."
 msgstr ""
 
+#: src/apply.rs:551
+msgid "kanshi is not installed; this layout will not re-apply at login."
+msgstr ""
+
+#: src/apply.rs:555
+msgid "kanshi is not running; the layout will apply now but not at login."
+msgstr ""
+
+#: src/apply.rs:559
+msgid "The kanshi config is not writable; the layout will not be saved."
+msgstr ""
+
 #: src/backend/native.rs:152 src/backend/native.rs:469
 msgid "the compositor advertised a head without a name"
 msgstr ""
@@ -211,6 +223,50 @@ msgstr ""
 #: src/backend/wlr_randr.rs:280
 #, rust-format
 msgid "wlr-randr failed: {message}"
+msgstr ""
+
+#: src/kanshi/ctl.rs:49
+#, rust-format
+msgid "kanshi running · current profile: {profile}"
+msgstr ""
+
+#: src/kanshi/ctl.rs:52
+msgid "kanshi running"
+msgstr ""
+
+#: src/kanshi/ctl.rs:55
+msgid ""
+"kanshi not running · this layout applies now but will not re-apply at login"
+msgstr ""
+
+#: src/kanshi/ctl.rs:57
+msgid "kanshi not installed · this layout applies now but will not persist"
+msgstr ""
+
+#: src/kanshi/ctl.rs:101
+#, rust-format
+msgid "kanshictl reload failed: {error}"
+msgstr ""
+
+#: src/kanshi/ctl.rs:119
+msgid "generated profiles cannot be written"
+msgstr ""
+
+#: src/kanshi/ctl.rs:133
+#, rust-format
+msgid "kanshictl status failed: {error}"
+msgstr ""
+
+#: src/kanshi/ctl.rs:158
+#, rust-format
+msgid ""
+"kanshi reads {effective} but the app writes {managed}; applying through the "
+"native protocol"
+msgstr ""
+
+#: src/kanshi/ctl.rs:168
+#, rust-format
+msgid "{path} is not writable, applying through the native protocol"
 msgstr ""
 
 #: src/model/layout.rs:71
