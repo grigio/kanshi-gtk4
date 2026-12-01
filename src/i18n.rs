@@ -70,8 +70,11 @@ pub fn translate_str(message: &str) -> String {
 /// Wrap a translatable message.
 ///
 /// ```
-/// tr!("Apply")
-/// tr!("{name}: no mode selected.", name = name)
+/// use kanshi_gtk4::tr;
+///
+/// let _ = tr!("Apply");
+/// let name = "DP-1";
+/// let _ = tr!("{name}: no mode selected.", name = name);
 /// ```
 #[macro_export]
 macro_rules! tr {
