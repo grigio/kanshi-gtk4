@@ -28,7 +28,7 @@ pub fn build(
             draw_diagram(cr, f64::from(width), f64::from(height), kind);
         });
 
-        let label = gtk::Label::new(Some(kind.label()));
+        let label = gtk::Label::new(Some(&kind.translated_label()));
         label.add_css_class("caption");
         label.set_wrap(true);
         label.set_justify(gtk::Justification::Center);
@@ -42,7 +42,7 @@ pub fn build(
         button.set_child(Some(&content));
         button.set_hexpand(true);
         button.add_css_class("preset-card");
-        button.set_tooltip_text(Some(kind.description()));
+        button.set_tooltip_text(Some(&kind.translated_description()));
         if let Some(group) = &group {
             button.set_group(Some(group));
         } else {

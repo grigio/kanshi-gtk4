@@ -15,6 +15,7 @@ use crate::kanshi::ctl::KanshiClient;
 use crate::model::layout::{validate, LayoutPlan};
 use crate::model::output::Output;
 use crate::model::snapshot::{EngineKind, Snapshot};
+use crate::tr;
 use crate::util;
 use crate::watchdog::{self, RestoreReport};
 
@@ -91,14 +92,15 @@ fn describe_mismatch(plan: &LayoutPlan, live: &[Output]) -> String {
         });
     for (name, planned) in &plan.outputs {
         let Some(actual) = live.iter().find(|output| &output.name == name) else {
-            parts.push(format!("{name}: not connected"));
+            parts.push(tr!("{name}: not connected", name = name));
             continue;
         };
         if planned.enabled != actual.enabled {
-            parts.push(format!(
-                "{name}: wanted {}, got {}",
-                on_off(planned.enabled),
-                on_off(actual.enabled)
+            parts.push(tr!(
+                "{name}: wanted {wanted}, got {got}",
+                name = name,
+                wanted = on_off(planned.enabled),
+                got = on_off(actual.enabled)
             ));
             continue;
         }
@@ -106,17 +108,19 @@ fn describe_mismatch(plan: &LayoutPlan, live: &[Output]) -> String {
             continue;
         }
         if !planned.mode.same_timing(&actual.active_mode()) {
-            parts.push(format!(
-                "{name}: wanted mode {}, got {}",
-                planned.mode.to_kanshi(),
-                actual.active_mode().to_kanshi()
+            parts.push(tr!(
+                "{name}: wanted mode {wanted}, got {got}",
+                name = name,
+                wanted = planned.mode.to_kanshi(),
+                got = actual.active_mode().to_kanshi()
             ));
         }
         if (planned.scale - actual.scale).abs() > 0.01 {
-            parts.push(format!(
-                "{name}: wanted scale {}, got {}",
-                crate::model::layout::format_scale(planned.scale),
-                crate::model::layout::format_scale(actual.scale)
+            parts.push(tr!(
+                "{name}: wanted scale {wanted}, got {got}",
+                name = name,
+                wanted = crate::model::layout::format_scale(planned.scale),
+                got = crate::model::layout::format_scale(actual.scale)
             ));
         }
         if let Some((anchor_name, anchor_planned, anchor_live)) = &anchor {
@@ -129,22 +133,28 @@ fn describe_mismatch(plan: &LayoutPlan, live: &[Output]) -> String {
                 actual.position.1 - anchor_live.1,
             );
             if (wanted.0 - got.0).abs() > 2 || (wanted.1 - got.1).abs() > 2 {
-                parts.push(format!(
-                    "{name}: wanted {},{} relative to {anchor_name}, got {},{}",
-                    wanted.0, wanted.1, got.0, got.1
+                parts.push(tr!(
+                    "{name}: wanted {wanted_x},{wanted_y} relative to {anchor}, got {got_x},{got_y}",
+                    name = name,
+                    wanted_x = wanted.0,
+                    wanted_y = wanted.1,
+                    anchor = anchor_name,
+                    got_x = got.0,
+                    got_y = got.1
                 ));
             }
         }
         if planned.transform != actual.transform {
-            parts.push(format!(
-                "{name}: wanted transform {}, got {}",
-                planned.transform.as_str(),
-                actual.transform.as_str()
+            parts.push(tr!(
+                "{name}: wanted transform {wanted}, got {got}",
+                name = name,
+                wanted = planned.transform.as_str(),
+                got = actual.transform.as_str()
             ));
         }
     }
     if parts.is_empty() {
-        "no visible difference".to_string()
+        tr!("no visible difference")
     } else {
         parts.join(", ")
     }
@@ -251,9 +261,12 @@ pub fn prepare_and_apply(mut params: ApplyParams) -> Result<PreparedTx> {
     let live_names: BTreeSet<&String> = live.iter().map(|o| &o.name).collect();
     if plan_names != live_names {
         bail!(
-            "The connected displays changed (expected {:?}, found {:?}). Refresh and try again.",
-            plan_names,
-            live_names
+            "{}",
+            tr!(
+                "The connected displays changed (expected {expected}, found {found}). Refresh and try again.",
+                expected = format!("{plan_names:?}"),
+                found = format!("{live_names:?}")
+            )
         );
     }
     let validation = validate(&params.plan, &live);
@@ -407,10 +420,19 @@ pub fn prepare_and_apply(mut params: ApplyParams) -> Result<PreparedTx> {
                 let restore = watchdog::restore_transaction(&dir);
                 watchdog::cancel_and_cleanup(&dir);
                 let detail = match restore {
-                    Ok(report) => format!("restored: {}", report.summary()),
-                    Err(err) => format!("restore failed: {err:#}"),
+                    Ok(report) => {
+                        tr!("restored: {summary}", summary = report.summary())
+                    }
+                    Err(err) => tr!("restore failed: {error}", error = format!("{err:#}")),
                 };
-                bail!("The displays did not accept the new layout ({mismatch}); {detail}.");
+                bail!(
+                    "{}",
+                    tr!(
+                        "The displays did not accept the new layout ({mismatch}); {detail}.",
+                        mismatch = mismatch,
+                        detail = detail
+                    )
+                );
             }
         }
         Err(err) => {
@@ -474,10 +496,9 @@ pub fn finalize_keep(tx: &PreparedTx) -> Result<Vec<String>> {
                             .with_context(|| "kanshi rejected the saved configuration")?;
                     }
                 } else {
-                    warnings.push(
+                    warnings.push(tr!(
                         "The kanshi config is not writable, so the layout was not saved."
-                            .to_string(),
-                    );
+                    ));
                 }
             }
         }
@@ -496,19 +517,17 @@ pub fn finalize_keep(tx: &PreparedTx) -> Result<Vec<String>> {
     watchdog::write_marker(&tx.dir, watchdog::MARKER_KEEP)?;
 
     if !tx.kanshi_installed {
-        warnings.push(
+        warnings.push(tr!(
             "kanshi is not installed; the layout applies now but will not be restored at login."
-                .to_string(),
-        );
+        ));
     } else if !tx.kanshi_running {
-        warnings.push(
+        warnings.push(tr!(
             "kanshi is not running; start it or add it to autostart to re-apply this layout at login."
-                .to_string(),
-        );
+        ));
     }
     if let Ok(live) = backend::create().list() {
         if !tx.plan.matches_live_relaxed(&live) {
-            warnings.push("The display state changed after saving.".to_string());
+            warnings.push(tr!("The display state changed after saving."));
         }
     }
 

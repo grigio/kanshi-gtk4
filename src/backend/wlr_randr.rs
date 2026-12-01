@@ -9,6 +9,7 @@ use std::time::Duration;
 use super::{BackendInfo, OutputBackend};
 use crate::model::layout::LayoutPlan;
 use crate::model::output::{Mode, Output, Transform};
+use crate::tr;
 use crate::util::{self, CmdOutput};
 
 pub const ENV_WLR_RANDR: &str = "KANSHI_GTK4_WLR_RANDR";
@@ -181,18 +182,18 @@ impl WlrRandrBackend {
 impl OutputBackend for WlrRandrBackend {
     fn detect(&self) -> Result<BackendInfo> {
         if !util::command_exists(&self.program) {
-            return Ok(BackendInfo::unsupported(format!(
-                "wlr-randr was not found ({}). Install it with: sudo pacman -S wlr-randr",
-                self.program.display()
+            return Ok(BackendInfo::unsupported(tr!(
+                "wlr-randr was not found ({program}). Install it with: sudo pacman -S wlr-randr",
+                program = self.program.display()
             )));
         }
         if std::env::var_os("WAYLAND_DISPLAY").is_none()
             && std::env::var_os("WAYLAND_SOCKET").is_none()
         {
-            return Ok(BackendInfo::unsupported(
+            return Ok(BackendInfo::unsupported(tr!(
                 "No Wayland session detected. This app needs a Wayland compositor that \
-                 implements zwlr_output_manager_v1 (labwc, sway, niri, Hyprland, …).",
-            ));
+                 implements zwlr_output_manager_v1 (labwc, sway, niri, Hyprland, …)."
+            )));
         }
 
         let mut version = None;
@@ -211,12 +212,12 @@ impl OutputBackend for WlrRandrBackend {
                         }
                     }
                     if !found {
-                        return Ok(BackendInfo::unsupported(
+                        return Ok(BackendInfo::unsupported(tr!(
                             "This compositor does not support zwlr_output_manager_v1. \
                              The protocol comes from wlroots: labwc, sway, niri and \
                              Hyprland provide it. GNOME (Mutter) and KDE (KWin) do not, \
-                             so this app cannot change outputs there.",
-                        ));
+                             so this app cannot change outputs there."
+                        )));
                     }
                     return Ok(BackendInfo::supported(version));
                 }
@@ -226,8 +227,9 @@ impl OutputBackend for WlrRandrBackend {
         // wayland-info missing or failed: fall back to a real wlr-randr call.
         match self.list() {
             Ok(_) => Ok(BackendInfo::supported(version)),
-            Err(err) => Ok(BackendInfo::unsupported(format!(
-                "The compositor did not answer wlr-randr: {err:#}"
+            Err(err) => Ok(BackendInfo::unsupported(tr!(
+                "The compositor did not answer wlr-randr: {error}",
+                error = format!("{err:#}")
             ))),
         }
     }
@@ -235,7 +237,13 @@ impl OutputBackend for WlrRandrBackend {
     fn list(&self) -> Result<Vec<Output>> {
         let out = self.run(vec!["--json".into()], Duration::from_secs(8))?;
         if !out.success() {
-            bail!("wlr-randr --json failed: {}", out.error_message());
+            bail!(
+                "{}",
+                tr!(
+                    "wlr-randr --json failed: {error}",
+                    error = out.error_message()
+                )
+            );
         }
         Self::parse_json(out.stdout.as_bytes())
     }
@@ -246,7 +254,10 @@ impl OutputBackend for WlrRandrBackend {
         args.extend(Self::build_args(plan, live.as_deref()));
         let out = self.run(args, Duration::from_secs(10))?;
         if !out.success() {
-            bail!("Dry run failed: {}", out.error_message());
+            bail!(
+                "{}",
+                tr!("Dry run failed: {error}", error = out.error_message())
+            );
         }
         Ok(())
     }
@@ -258,9 +269,15 @@ impl OutputBackend for WlrRandrBackend {
         if !out.success() {
             let message = out.error_message();
             if message.contains("cancelled") {
-                bail!("Displays changed during apply, please try again ({message})");
+                bail!(
+                    "{}",
+                    tr!(
+                        "Displays changed during apply, please try again ({message})",
+                        message = message
+                    )
+                );
             }
-            bail!("wlr-randr failed: {message}");
+            bail!("{}", tr!("wlr-randr failed: {message}", message = message));
         }
         Ok(())
     }

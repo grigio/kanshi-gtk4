@@ -10,6 +10,7 @@ use std::rc::Rc;
 
 use crate::model::layout::{format_scale, OutputPlan};
 use crate::model::output::{derived_modes, Mode, Output, Transform};
+use crate::tr;
 
 const BASE_SCALES: [f64; 11] = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0];
 
@@ -63,16 +64,16 @@ impl OutputRow {
         resolution.set_valign(gtk::Align::Center);
         resolution.set_hexpand(false);
         resolution.set_width_request(190);
-        resolution.set_tooltip_text(Some(
-            "Resolution — entries marked (custom) are lower sizes requested from the compositor",
-        ));
+        resolution.set_tooltip_text(Some(&tr!(
+            "Resolution — entries marked (custom) are lower sizes requested from the compositor"
+        )));
 
         let enabled = gtk::Switch::new();
         enabled.set_valign(gtk::Align::Center);
         let switch_box = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         switch_box.set_valign(gtk::Align::Center);
         switch_box.append(&resolution);
-        let on_label = gtk::Label::new(Some("On"));
+        let on_label = gtk::Label::new(Some(&tr!("On")));
         on_label.add_css_class("dim-label");
         switch_box.append(&on_label);
         switch_box.append(&enabled);
@@ -82,26 +83,26 @@ impl OutputRow {
         let refresh = gtk::DropDown::new(Some(refresh_list.clone()), None::<gtk::Expression>);
         refresh.set_valign(gtk::Align::Center);
         refresh.set_width_request(150);
-        expander.add_row(&control_row("Refresh rate", &refresh));
+        expander.add_row(&control_row(&tr!("Refresh rate"), &refresh));
 
         let scale_list = gtk::StringList::new(&[]);
         let scale = gtk::DropDown::new(Some(scale_list.clone()), None::<gtk::Expression>);
         scale.set_valign(gtk::Align::Center);
         scale.set_width_request(130);
-        expander.add_row(&control_row("Scale", &scale));
+        expander.add_row(&control_row(&tr!("Scale"), &scale));
 
         let rotation_labels: Vec<&str> = Transform::ROTATIONS.iter().map(|t| t.label()).collect();
         let rotation_list = gtk::StringList::new(&rotation_labels);
         let rotation = gtk::DropDown::new(Some(rotation_list.clone()), None::<gtk::Expression>);
         rotation.set_valign(gtk::Align::Center);
         rotation.set_width_request(150);
-        expander.add_row(&control_row("Rotation", &rotation));
+        expander.add_row(&control_row(&tr!("Rotation"), &rotation));
 
         let vrr = gtk::Switch::new();
         vrr.set_valign(gtk::Align::Center);
         let vrr_row = adw::ActionRow::builder()
-            .title("Adaptive sync")
-            .subtitle("Variable refresh rate (VRR), when supported")
+            .title(tr!("Adaptive sync"))
+            .subtitle(tr!("Variable refresh rate (VRR), when supported"))
             .build();
         vrr_row.add_suffix(&vrr);
         vrr_row.set_activatable_widget(Some(&vrr));
@@ -351,9 +352,9 @@ impl OutputRow {
                 .iter()
                 .map(|(w, h)| {
                     if data.custom_sizes.contains(&(*w, *h)) {
-                        format!("{w} × {h} (custom)")
+                        tr!("{width} × {height} (custom)", width = w, height = h)
                     } else {
-                        format!("{w} × {h}")
+                        tr!("{width} × {height}", width = w, height = h)
                     }
                 })
                 .collect();
@@ -377,7 +378,7 @@ impl OutputRow {
             .borrow()
             .refresh_modes
             .iter()
-            .map(|m| format!("{} Hz", m.refresh_string()))
+            .map(|m| tr!("{refresh} Hz", refresh = m.refresh_string()))
             .collect();
         set_items(&self.refresh_list, &refresh_labels);
         let selected = self
@@ -437,20 +438,24 @@ impl OutputRow {
         self.vrr.set_sensitive(enabled);
 
         let description = if output.description.trim().is_empty() {
-            "Connected display".to_string()
+            tr!("Connected display")
         } else {
             output.description.trim().to_string()
         };
         let state = if enabled {
-            format!(
-                "{} · {} · scale {}{}",
-                description,
-                current_mode,
-                format_scale(current_scale),
-                if fallback { " · live" } else { "" }
+            tr!(
+                "{description} · {mode} · scale {scale}{live}",
+                description = description,
+                mode = current_mode,
+                scale = format_scale(current_scale),
+                live = if fallback {
+                    tr!(" · live")
+                } else {
+                    String::new()
+                }
             )
         } else {
-            format!("{description} · disabled")
+            tr!("{description} · disabled", description = description)
         };
         self.expander.set_subtitle(&state);
         self.expander.set_expanded(expanded);

@@ -7,6 +7,7 @@ pub mod application;
 pub mod apply;
 pub mod backend;
 pub mod config;
+pub mod i18n;
 pub mod kanshi;
 pub mod model;
 pub mod session;

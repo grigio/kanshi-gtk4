@@ -9,6 +9,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::model::layout::{format_scale, LayoutPlan};
+use crate::tr;
 
 #[derive(Clone)]
 pub struct Preview {
@@ -218,11 +219,11 @@ fn draw(
     );
 
     let Some(plan) = plan else {
-        draw_centered(cr, width, height, "No layout to preview", 14.0);
+        draw_centered(cr, width, height, &tr!("No layout to preview"), 14.0);
         return;
     };
     let Some(geometry) = Geometry::new(width, height, plan) else {
-        draw_centered(cr, width, height, "All displays are turned off", 14.0);
+        draw_centered(cr, width, height, &tr!("All displays are turned off"), 14.0);
         return;
     };
 
@@ -307,7 +308,7 @@ fn draw(
         0.55,
     );
     cr.move_to(10.0, height - 10.0);
-    let _ = cr.show_text("drag to move · logical coordinates");
+    let _ = cr.show_text(&tr!("drag to move · logical coordinates"));
 }
 
 fn draw_centered(cr: &gtk::cairo::Context, width: f64, height: f64, text: &str, size: f64) {

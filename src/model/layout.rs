@@ -8,6 +8,8 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+use crate::tr;
+
 use super::output::{Mode, Output, Transform};
 
 /// The preset currently being edited. `Custom` keeps live positions.
@@ -59,6 +61,29 @@ impl LayoutKind {
             LayoutKind::Mirror => "Show the same picture on both displays",
             LayoutKind::ExternalOnly => "Turn the laptop panel off",
             LayoutKind::Custom => "Keep the current positions",
+        }
+    }
+
+    /// Translated name for the preset card. `label()` stays untranslated for
+    /// the comments written into the kanshi config file.
+    pub fn translated_label(self) -> String {
+        match self {
+            LayoutKind::Single => tr!("Laptop only"),
+            LayoutKind::Extend => tr!("Extend"),
+            LayoutKind::Mirror => tr!("Mirror"),
+            LayoutKind::ExternalOnly => tr!("External only"),
+            LayoutKind::Custom => tr!("Custom"),
+        }
+    }
+
+    /// Translated tooltip for the preset card.
+    pub fn translated_description(self) -> String {
+        match self {
+            LayoutKind::Single => tr!("Use only the laptop panel"),
+            LayoutKind::Extend => tr!("Put the external display next to the laptop"),
+            LayoutKind::Mirror => tr!("Show the same picture on both displays"),
+            LayoutKind::ExternalOnly => tr!("Turn the laptop panel off"),
+            LayoutKind::Custom => tr!("Keep the current positions"),
         }
     }
 }
@@ -427,54 +452,61 @@ impl Validation {
 pub fn validate(plan: &LayoutPlan, connected: &[Output]) -> Validation {
     let mut v = Validation::default();
     if plan.enabled_count() == 0 {
-        v.errors.push("At least one output must be enabled.".into());
+        v.errors.push(tr!("At least one output must be enabled."));
     }
     let names: Vec<&String> = plan.outputs.keys().collect();
     for output in connected {
         if !plan.outputs.contains_key(&output.name) {
-            v.errors.push(format!(
-                "Output {} is connected but missing from the plan.",
-                output.name
+            v.errors.push(tr!(
+                "Output {name} is connected but missing from the plan.",
+                name = &output.name
             ));
         }
     }
     if plan.outputs.len() != names.len() {
-        v.errors.push("Duplicate output names in the plan.".into());
+        v.errors.push(tr!("Duplicate output names in the plan."));
     }
     let mut rects: Vec<(String, i64, i64, i64, i64)> = Vec::new();
     for (name, output_plan) in &plan.outputs {
         let Some(output) = connected.iter().find(|o| &o.name == name) else {
-            v.errors.push(format!("{name} is no longer connected."));
+            v.errors
+                .push(tr!("{name} is no longer connected.", name = name));
             continue;
         };
         if !(0.5..=3.0).contains(&output_plan.scale) || !output_plan.scale.is_finite() {
-            v.errors.push(format!(
-                "{name}: scale {:.3} is outside 0.5–3.0.",
-                output_plan.scale
+            v.errors.push(tr!(
+                "{name}: scale {scale} is outside 0.5–3.0.",
+                name = name,
+                scale = format!("{:.3}", output_plan.scale)
             ));
         }
         if output_plan.enabled {
             let mode = &output_plan.mode;
             if mode.width == 0 || mode.height == 0 {
-                v.errors.push(format!("{name}: no mode selected."));
+                v.errors.push(tr!("{name}: no mode selected.", name = name));
             } else if mode.custom {
                 // Custom modes are expected not to be advertised. The
                 // compositor's dry run is the real compatibility check.
                 if mode.width > 16_384 || mode.height > 16_384 {
-                    v.errors
-                        .push(format!("{name}: custom mode {mode} is too large."));
+                    v.errors.push(tr!(
+                        "{name}: custom mode {mode} is too large.",
+                        name = name,
+                        mode = mode
+                    ));
                 }
             } else if mode.refresh_mhz > 0 && output.find_mode(mode).is_none() {
-                v.errors.push(format!(
-                    "{name}: mode {} is not advertised by the output.",
-                    mode
+                v.errors.push(tr!(
+                    "{name}: mode {mode} is not advertised by the output.",
+                    name = name,
+                    mode = mode
                 ));
             }
         }
         if output_plan.enabled {
             let (w, h) = output_plan.logical_size();
             if w <= 0 || h <= 0 {
-                v.errors.push(format!("{name}: invalid logical size."));
+                v.errors
+                    .push(tr!("{name}: invalid logical size.", name = name));
             }
             rects.push((
                 name.clone(),
@@ -496,7 +528,11 @@ pub fn validate(plan: &LayoutPlan, connected: &[Output]) -> Validation {
             let overlap = a.1 < b.1 + b.3 && b.1 < a.1 + a.3 && a.2 < b.2 + b.4 && b.2 < a.2 + a.4;
             let same_origin = a.1 == b.1 && a.2 == b.2;
             if overlap && !same_origin && plan.kind != LayoutKind::Mirror {
-                v.warnings.push(format!("{} and {} overlap.", a.0, b.0));
+                v.warnings.push(tr!(
+                    "{first} and {second} overlap.",
+                    first = &a.0,
+                    second = &b.0
+                ));
             }
         }
     }
@@ -521,9 +557,13 @@ pub fn mirror_note(
     if (pw, ph) == (ew, eh) {
         return None;
     }
-    Some(format!(
-        "Mirror is approximate: {} shows a {}×{} area of the {}×{} desktop.",
-        external, ew, eh, pw, ph
+    Some(tr!(
+        "Mirror is approximate: {external} shows a {ew}×{eh} area of the {pw}×{ph} desktop.",
+        external = external,
+        ew = ew,
+        eh = eh,
+        pw = pw,
+        ph = ph
     ))
 }
 
@@ -862,8 +902,10 @@ mod tests {
         p.outputs.get_mut("eDP-1").unwrap().mode = Mode::new(123, 456, 60_000);
         let v = validate(&p, &outs);
         assert!(!v.is_valid());
-        assert!(v.errors.iter().any(|e| e.contains("outside")));
-        assert!(v.errors.iter().any(|e| e.contains("not advertised")));
+        // The messages are localised, but the output names are not.
+        assert_eq!(v.errors.len(), 2);
+        assert!(v.errors.iter().any(|e| e.contains("DP-1")));
+        assert!(v.errors.iter().any(|e| e.contains("eDP-1")));
     }
 
     #[test]
@@ -883,10 +925,9 @@ mod tests {
         let mut mode = Mode::new(0, 0, 120_000);
         mode.custom = true;
         p.outputs.get_mut("eDP-1").unwrap().mode = mode;
-        assert!(validate(&p, &outs)
-            .errors
-            .iter()
-            .any(|e| e.contains("no mode selected")));
+        let v = validate(&p, &outs);
+        assert!(!v.is_valid());
+        assert!(v.errors.iter().any(|e| e.contains("eDP-1")));
     }
 
     #[test]
@@ -896,10 +937,7 @@ mod tests {
         for po in p.outputs.values_mut() {
             po.enabled = false;
         }
-        assert!(validate(&p, &outs)
-            .errors
-            .iter()
-            .any(|e| e.contains("At least one")));
+        assert_eq!(validate(&p, &outs).errors.len(), 1);
     }
 
     #[test]

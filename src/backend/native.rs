@@ -15,6 +15,8 @@
 use anyhow::{anyhow, bail, Context, Result};
 use std::collections::BTreeMap;
 
+use crate::tr;
+
 use wayland_client::{
     globals::{registry_queue_init, BindError, GlobalListContents},
     protocol::{wl_output, wl_registry},
@@ -147,7 +149,7 @@ impl NativeState {
         let mut outputs = Vec::with_capacity(self.heads.len());
         for head in self.heads.values() {
             let Some(name) = head.name.clone() else {
-                bail!("the compositor advertised a head without a name");
+                bail!("{}", tr!("the compositor advertised a head without a name"));
             };
             let mut modes: Vec<Mode> = head
                 .modes
@@ -390,21 +392,26 @@ struct Session {
 
 impl Session {
     fn connect() -> Result<Self> {
-        let conn = Connection::connect_to_env()
-            .context("connecting to the Wayland compositor (is WAYLAND_DISPLAY set?)")?;
-        let (globals, queue) =
-            registry_queue_init::<NativeState>(&conn).context("reading the Wayland registry")?;
+        let conn = Connection::connect_to_env().context(tr!(
+            "connecting to the Wayland compositor (is WAYLAND_DISPLAY set?)"
+        ))?;
+        let (globals, queue) = registry_queue_init::<NativeState>(&conn)
+            .context(tr!("reading the Wayland registry"))?;
         let qh = queue.handle();
         let manager = match globals.bind::<ZwlrOutputManagerV1, _, _>(&qh, 1..=4, ()) {
             Ok(manager) => manager,
             Err(BindError::NotPresent) => bail!(
-                "This compositor does not support zwlr_output_manager_v1. \
-                 The protocol comes from wlroots: labwc, sway, niri and Hyprland \
-                 provide it. GNOME (Mutter) and KDE (KWin) do not, so this app \
-                 cannot change outputs there."
+                "{}",
+                tr!("This compositor does not support zwlr_output_manager_v1. \
+                     The protocol comes from wlroots: labwc, sway, niri and Hyprland \
+                     provide it. GNOME (Mutter) and KDE (KWin) do not, so this app \
+                     cannot change outputs there.")
             ),
             Err(BindError::UnsupportedVersion) => {
-                bail!("the compositor advertises an unsupported zwlr_output_manager_v1 version")
+                bail!(
+                    "{}",
+                    tr!("the compositor advertises an unsupported zwlr_output_manager_v1 version")
+                )
             }
         };
         let mut session = Self {
@@ -420,7 +427,10 @@ impl Session {
                 return Ok(session);
             }
         }
-        bail!("the compositor did not report its output configuration")
+        bail!(
+            "{}",
+            tr!("the compositor did not report its output configuration")
+        )
     }
 
     fn outputs(&self) -> Result<Vec<Output>> {
@@ -428,9 +438,12 @@ impl Session {
     }
 
     fn serial(&self) -> Result<u32> {
-        self.state
-            .serial
-            .ok_or_else(|| anyhow!("the compositor did not send a configuration serial"))
+        self.state.serial.ok_or_else(|| {
+            anyhow!(
+                "{}",
+                tr!("the compositor did not send a configuration serial")
+            )
+        })
     }
 
     /// Create a configuration covering every connected head, as the protocol
@@ -444,7 +457,7 @@ impl Session {
                 .values()
                 .any(|h| h.name.as_deref() == Some(name))
             {
-                bail!("{name} is not connected");
+                bail!("{}", tr!("{name} is not connected", name = name));
             }
         }
         let config = self
@@ -453,7 +466,7 @@ impl Session {
             .create_configuration(self.serial()?, &qh, ());
         for head in self.state.heads.values() {
             let Some(name) = head.name.as_deref() else {
-                bail!("the compositor advertised a head without a name");
+                bail!("{}", tr!("the compositor advertised a head without a name"));
             };
             let Some(wanted) = plan.outputs.get(name) else {
                 // The protocol errors on omitted heads. A plan that does not
@@ -505,7 +518,10 @@ impl Session {
                 return Ok(result);
             }
         }
-        bail!("the compositor did not answer the configuration request")
+        bail!(
+            "{}",
+            tr!("the compositor did not answer the configuration request")
+        )
     }
 }
 
@@ -521,7 +537,12 @@ fn run(plan: &LayoutPlan, test_only: bool) -> Result<()> {
     config.destroy();
     match result {
         ConfigResult::Succeeded => Ok(()),
-        ConfigResult::Failed => bail!("the compositor rejected the display configuration"),
+        ConfigResult::Failed => {
+            bail!(
+                "{}",
+                tr!("the compositor rejected the display configuration")
+            )
+        }
         ConfigResult::Cancelled => {
             bail!("Displays changed during apply, please try again")
         }
@@ -543,17 +564,18 @@ impl OutputBackend for NativeBackend {
         if std::env::var_os("WAYLAND_DISPLAY").is_none()
             && std::env::var_os("WAYLAND_SOCKET").is_none()
         {
-            return Ok(BackendInfo::unsupported(
+            return Ok(BackendInfo::unsupported(tr!(
                 "No Wayland session detected. This app needs a Wayland compositor that \
-                 implements zwlr_output_manager_v1 (labwc, sway, niri, Hyprland, …).",
-            ));
+                 implements zwlr_output_manager_v1 (labwc, sway, niri, Hyprland, …)."
+            )));
         }
         match Session::connect() {
             Ok(session) => Ok(BackendInfo::supported(Some(
                 session.state.manager.version(),
             ))),
-            Err(err) => Ok(BackendInfo::unsupported(format!(
-                "The compositor did not answer the output-management protocol: {err:#}"
+            Err(err) => Ok(BackendInfo::unsupported(tr!(
+                "The compositor did not answer the output-management protocol: {error}",
+                error = format!("{err:#}")
             ))),
         }
     }

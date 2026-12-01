@@ -8,6 +8,8 @@ use libadwaita::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
+use crate::tr;
+
 /// Handle to a presented countdown, used to dismiss it when the transaction
 /// is aborted externally (for example a monitor is unplugged).
 #[derive(Clone)]
@@ -43,7 +45,7 @@ where
         .default_width(420)
         .default_height(300)
         .build();
-    dialog.set_title(Some("Keep this display layout?"));
+    dialog.set_title(Some(&tr!("Keep this display layout?")));
     dialog.add_css_class("countdown-dialog");
 
     let content = gtk::Box::new(gtk::Orientation::Vertical, 10);
@@ -53,7 +55,7 @@ where
     content.set_margin_end(28);
     content.set_halign(gtk::Align::Center);
 
-    let title = gtk::Label::new(Some("Keep this display layout?"));
+    let title = gtk::Label::new(Some(&tr!("Keep this display layout?")));
     title.add_css_class("title-1");
     content.append(&title);
 
@@ -61,7 +63,7 @@ where
     number.add_css_class("countdown-number");
     content.append(&number);
 
-    let hint = gtk::Label::new(Some("Reverting automatically…"));
+    let hint = gtk::Label::new(Some(&tr!("Reverting automatically…")));
     hint.add_css_class("dim-label");
     content.append(&hint);
 
@@ -81,9 +83,9 @@ where
 
     let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 10);
     buttons.set_halign(gtk::Align::Center);
-    let revert_button = gtk::Button::with_label("Revert");
+    let revert_button = gtk::Button::with_label(&tr!("Revert"));
     revert_button.add_css_class("destructive-action");
-    let keep_button = gtk::Button::with_label("Keep");
+    let keep_button = gtk::Button::with_label(&tr!("Keep"));
     keep_button.add_css_class("suggested-action");
     buttons.append(&revert_button);
     buttons.append(&keep_button);

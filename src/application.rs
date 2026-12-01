@@ -10,6 +10,7 @@ use std::rc::Rc;
 
 use crate::config::{Paths, APP_ID};
 use crate::session::Session;
+use crate::tr;
 use crate::ui::window;
 
 pub fn run(paths: Paths, verbose: bool) -> glib::ExitCode {
@@ -72,11 +73,12 @@ fn activate(
         Err(err) => {
             let window = window::build_unavailable(
                 application,
-                "Could not read the display configuration",
-                &format!(
-                    "{err:#}\n\nThis app speaks zwlr_output_manager_v1 directly. Check that \
+                &tr!("Could not read the display configuration"),
+                &tr!(
+                    "{error}\n\nThis app speaks zwlr_output_manager_v1 directly. Check that \
                      the compositor supports it (labwc, sway, niri and Hyprland do; GNOME \
-                     and KDE do not)."
+                     and KDE do not).",
+                    error = format!("{err:#}")
                 ),
             );
             window.present();
@@ -89,15 +91,16 @@ fn activate(
             .backend_info
             .reason
             .clone()
-            .unwrap_or_else(|| "Output management is not available.".to_string());
+            .unwrap_or_else(|| tr!("Output management is not available."));
         let window = window::build_unavailable(
             application,
-            "Output management is not available",
-            &format!(
+            &tr!("Output management is not available"),
+            &tr!(
                 "{reason}\n\nThis app needs a Wayland compositor that implements \
                  zwlr_output_manager_v1, the output-management protocol from wlroots \
                  (labwc, sway, niri and Hyprland provide it). GNOME and KDE do not, \
-                 so outputs cannot be changed there."
+                 so outputs cannot be changed there.",
+                reason = reason
             ),
         );
         window.present();

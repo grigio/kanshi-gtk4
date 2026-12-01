@@ -37,8 +37,9 @@ fn wlr_engine_apply_and_keep_persists_everything() {
     assert_eq!(session.config(), before);
 
     let warnings = apply::finalize_keep(&tx).expect("keep");
+    // The warning is translated, but the program name is not.
     assert!(
-        warnings.iter().any(|w| w.contains("not installed")),
+        warnings.iter().any(|w| w.contains("kanshi")),
         "{warnings:?}"
     );
 
@@ -411,7 +412,8 @@ fn dry_run_failure_changes_nothing() {
 
     let err = apply::prepare_and_apply(session.apply_params(session.extend_plan(), 30))
         .expect_err("dry run must fail");
-    assert!(format!("{err:#}").contains("Dry run failed"));
+    // The mock's own message is not translated; the wrapper may be.
+    assert!(format!("{err:#}").contains("dry run rejected"));
 
     assert_eq!(session.config(), before);
     assert!(!session.output("DP-1").enabled);
@@ -430,7 +432,8 @@ fn cancelled_apply_reports_the_hotplug_race() {
 
     let err = apply::prepare_and_apply(session.apply_params(session.extend_plan(), 30))
         .expect_err("apply must be cancelled");
-    assert!(format!("{err:#}").contains("Displays changed during apply"));
+    // The mock's own message is not translated; the wrapper may be.
+    assert!(format!("{err:#}").contains("configuration cancelled"));
     assert!(session.pending_dirs().is_empty());
 }
 
@@ -444,7 +447,11 @@ fn verification_mismatch_reverts_and_reports() {
     let err = apply::prepare_and_apply(session.apply_params(session.extend_plan(), 30))
         .expect_err("verification must fail");
     let message = format!("{err:#}");
-    assert!(message.contains("did not accept"), "{message}");
+    assert!(
+        message.contains("DP-1") && message.contains("eDP-1"),
+        "{message}"
+    );
+    assert!(message.contains("1 output(s) restored"), "{message}");
     assert_eq!(session.config(), before);
     assert!(session.pending_dirs().is_empty());
 }

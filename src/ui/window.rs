@@ -17,12 +17,14 @@ use crate::apply::{self, ApplyParams, PreparedTx};
 use crate::backend;
 use crate::backend::BackendInfo;
 use crate::config::{self, AppState, Paths, APP_ID};
+use crate::i18n::translate_str;
 use crate::kanshi::ctl::{KanshiClient, KanshiInfo};
 use crate::model::layout::{
     mirror_note, preset_available, set_key, validate, LayoutKind, LayoutPlan, OutputPlan,
 };
 use crate::model::output::Output;
 use crate::session::Session;
+use crate::tr;
 use crate::ui::countdown::{self, CountdownHandle};
 use crate::ui::layout_cards;
 use crate::ui::output_row::{EditHandler, OutputEdit, OutputRow};
@@ -312,15 +314,16 @@ impl Widgets {
         for (kind, button) in self.presets.borrow().iter() {
             let available = preset_available(*kind, output_count, has_internal, has_external);
             button.set_sensitive(available);
-            button.set_tooltip_text(Some(if available {
-                kind.description()
+            let tooltip = if available {
+                kind.translated_description()
             } else {
                 match kind {
-                    LayoutKind::Single => "No built-in display detected",
-                    LayoutKind::ExternalOnly => "No external display connected",
-                    _ => "Connect a second display",
+                    LayoutKind::Single => tr!("No built-in display detected"),
+                    LayoutKind::ExternalOnly => tr!("No external display connected"),
+                    _ => tr!("Connect a second display"),
                 }
-            }));
+            };
+            button.set_tooltip_text(Some(&tooltip));
             button.set_active(available && model.kind == *kind);
         }
         self.presets_guard.set(false);
@@ -382,14 +385,14 @@ impl Widgets {
         let changed = !model.plan.matches_live(&model.outputs) && !model.outputs.is_empty();
         self.apply_button
             .set_sensitive(!model.busy && model.tx.is_none() && changed && validation.is_valid());
-        self.apply_button
-            .set_tooltip_text(Some(if !validation.is_valid() {
-                "Fix the highlighted problems first"
-            } else if !changed {
-                "No changes to apply"
-            } else {
-                "Apply this layout (Ctrl+Enter)"
-            }));
+        let tooltip = if !validation.is_valid() {
+            tr!("Fix the highlighted problems first")
+        } else if !changed {
+            tr!("No changes to apply")
+        } else {
+            tr!("Apply this layout (Ctrl+Enter)")
+        };
+        self.apply_button.set_tooltip_text(Some(&tooltip));
         self.spinner.set_visible(model.busy);
         self.spinner.set_spinning(model.busy);
 
@@ -406,22 +409,23 @@ impl Widgets {
         self.status_dot.add_css_class(dot_class);
 
         let mut status = if model.outputs.is_empty() {
-            "No displays detected. Connect a monitor and refresh.".to_string()
+            tr!("No displays detected. Connect a monitor and refresh.")
         } else {
-            model.kanshi_info.status_text()
+            translate_str(&model.kanshi_info.status_text())
         };
         if model.tx.is_some() {
-            status.push_str(" · waiting for confirmation");
+            status.push_str(&tr!(" · waiting for confirmation"));
         }
         self.status_label.set_text(&status);
         let protocol = model
             .backend_info
             .protocol_version
-            .map(|version| format!(" · output protocol v{version}"))
+            .map(|version| tr!(" · output protocol v{version}", version = version))
             .unwrap_or_default();
-        self.engine_label.set_text(&format!(
-            "Applying through {}{protocol}",
-            model.kanshi_info.engine_label()
+        self.engine_label.set_text(&tr!(
+            "Applying through {engine}{protocol}",
+            engine = model.kanshi_info.engine_label(),
+            protocol = protocol
         ));
     }
 }
@@ -431,13 +435,13 @@ pub fn build(application: &adw::Application, session: Session) -> AppWindow {
 
     let window = adw::ApplicationWindow::builder()
         .application(application)
-        .title("Displays")
+        .title(tr!("Displays"))
         .default_width(680)
         .default_height(700)
         .build();
 
     let header = adw::HeaderBar::new();
-    let window_title = adw::WindowTitle::new("Displays", "Arrange and save the layout");
+    let window_title = adw::WindowTitle::new(&tr!("Displays"), &tr!("Arrange and save the layout"));
     header.set_title_widget(Some(&window_title));
 
     let spinner = gtk::Spinner::new();
@@ -445,12 +449,12 @@ pub fn build(application: &adw::Application, session: Session) -> AppWindow {
     header.pack_start(&spinner);
 
     let about_button = gtk::Button::from_icon_name("help-about-symbolic");
-    about_button.set_tooltip_text(Some("About Displays"));
+    about_button.set_tooltip_text(Some(&tr!("About Displays")));
     header.pack_end(&about_button);
 
-    let apply_button = gtk::Button::with_label("Apply");
+    let apply_button = gtk::Button::with_label(&tr!("Apply"));
     apply_button.add_css_class("suggested-action");
-    apply_button.set_tooltip_text(Some("Apply this layout (Ctrl+Enter)"));
+    apply_button.set_tooltip_text(Some(&tr!("Apply this layout (Ctrl+Enter)")));
     header.pack_end(&apply_button);
 
     let toolbar = adw::ToolbarView::new();
@@ -463,14 +467,14 @@ pub fn build(application: &adw::Application, session: Session) -> AppWindow {
     content.set_margin_end(14);
 
     let layout_section = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    layout_section.append(&section_label("Layout"));
+    layout_section.append(&section_label(&tr!("Layout")));
     let presets_box = gtk::Box::new(gtk::Orientation::Horizontal, 10);
     presets_box.set_homogeneous(true);
     layout_section.append(&presets_box);
     content.append(&layout_section);
 
     let preview_section = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    preview_section.append(&section_label("Preview"));
+    preview_section.append(&section_label(&tr!("Preview")));
     let preview = Preview::new();
     let preview_frame = gtk::Frame::new(None);
     preview_frame.add_css_class("card");
@@ -482,9 +486,9 @@ pub fn build(application: &adw::Application, session: Session) -> AppWindow {
     mirror_label.add_css_class("dim-label");
     mirror_label.set_visible(false);
     preview_section.append(&mirror_label);
-    let preview_hint = gtk::Label::new(Some(
-        "Drag the external display; it snaps to the closest edge.",
-    ));
+    let preview_hint = gtk::Label::new(Some(&tr!(
+        "Drag the external display; it snaps to the closest edge."
+    )));
     preview_hint.set_xalign(0.0);
     preview_hint.add_css_class("caption");
     preview_hint.add_css_class("dim-label");
@@ -492,10 +496,10 @@ pub fn build(application: &adw::Application, session: Session) -> AppWindow {
     content.append(&preview_section);
 
     let outputs_group = adw::PreferencesGroup::new();
-    outputs_group.set_title("Displays");
-    outputs_group.set_description(Some(
-        "Click a display to change its resolution, refresh rate, scale and rotation.",
-    ));
+    outputs_group.set_title(&tr!("Displays"));
+    outputs_group.set_description(Some(&tr!(
+        "Click a display to change its resolution, refresh rate, scale and rotation."
+    )));
     content.append(&outputs_group);
 
     let validation_label = gtk::Label::new(None);
@@ -592,10 +596,12 @@ pub fn build(application: &adw::Application, session: Session) -> AppWindow {
         let parent = window.clone();
         about_button.connect_clicked(move |_| {
             let about = adw::AboutDialog::builder()
-                .application_name("Displays")
+                .application_name(tr!("Displays"))
                 .application_icon(APP_ID)
                 .version(env!("CARGO_PKG_VERSION"))
-                .comments("Arrange displays and save the layout as a kanshi profile")
+                .comments(tr!(
+                    "Arrange displays and save the layout as a kanshi profile"
+                ))
                 .website("https://github.com/grigio/kanshi-gtk4")
                 .issue_url("https://github.com/grigio/kanshi-gtk4/issues")
                 .developers(["grigio"])
@@ -933,7 +939,11 @@ fn reload_state(model: &Rc<RefCell<AppModel>>) {
 }
 
 fn toast(widgets: &Widgets, message: impl Into<String>) {
-    let toast = adw::Toast::new(&message.into());
+    // Messages returned by the backend/apply layer are plain English strings;
+    // this is where they get their translation lookup. Already-translated and
+    // dynamic messages simply do not match a catalog entry.
+    let message = message.into();
+    let toast = adw::Toast::new(&translate_str(&message));
     toast.set_timeout(7);
     widgets.toast.add_toast(toast);
 }
@@ -1069,7 +1079,7 @@ fn handle_refresh(result: RefreshResult, model: &Rc<RefCell<AppModel>>, widgets:
         update_ui(model, widgets);
         toast(
             widgets,
-            "A display was disconnected; reverting the pending layout.",
+            tr!("A display was disconnected; reverting the pending layout."),
         );
         start_revert_with(tx, model, widgets);
         return;
@@ -1095,7 +1105,7 @@ fn start_apply(model: &Rc<RefCell<AppModel>>, widgets: &Rc<Widgets>) {
             return;
         }
         if model.plan.matches_live(&model.outputs) {
-            toast(widgets, "The current layout is already applied.");
+            toast(widgets, tr!("The current layout is already applied."));
             return;
         }
         let timeout_secs = std::env::var("KANSHI_GTK4_TIMEOUT")
@@ -1137,7 +1147,7 @@ fn start_apply(model: &Rc<RefCell<AppModel>>, widgets: &Rc<Widgets>) {
                 }
                 update_ui(&model, &widgets);
 
-                let note = apply::persistence_hint(&tx);
+                let note = apply::persistence_hint(&tx).map(|note| translate_str(&note));
                 let keep_model = model.clone();
                 let keep_widgets = widgets.clone();
                 let keep_tx = tx.clone();
@@ -1171,7 +1181,10 @@ fn start_apply(model: &Rc<RefCell<AppModel>>, widgets: &Rc<Widgets>) {
                 log_failure(&paths, "apply", &failure);
                 toast(
                     &widgets,
-                    format!("Could not apply the layout: {}", failure.short),
+                    tr!(
+                        "Could not apply the layout: {reason}",
+                        reason = failure.short
+                    ),
                 );
                 request_refresh(&model, &widgets);
             }
@@ -1203,7 +1216,7 @@ fn start_keep(tx: PreparedTx, model: &Rc<RefCell<AppModel>>, widgets: &Rc<Widget
             reload_state(&model);
             match result {
                 Ok(warnings) => {
-                    toast(&widgets, "Layout saved.");
+                    toast(&widgets, tr!("Layout saved."));
                     for warning in warnings {
                         toast(&widgets, warning);
                     }
@@ -1213,7 +1226,10 @@ fn start_keep(tx: PreparedTx, model: &Rc<RefCell<AppModel>>, widgets: &Rc<Widget
                     log_failure(&paths, "keep", &failure);
                     toast(
                         &widgets,
-                        format!("Could not save the layout: {}", failure.short),
+                        tr!(
+                            "Could not save the layout: {reason}",
+                            reason = failure.short
+                        ),
                     );
                 }
             }
@@ -1261,11 +1277,14 @@ fn start_revert_with(tx: PreparedTx, model: &Rc<RefCell<AppModel>>, widgets: &Rc
             match result {
                 Ok(report) => {
                     if report.fully_restored() {
-                        toast(&widgets, "Reverted to the previous layout.");
+                        toast(&widgets, tr!("Reverted to the previous layout."));
                     } else {
                         toast(
                             &widgets,
-                            format!("Reverted what was still connected ({}).", report.summary()),
+                            tr!(
+                                "Reverted what was still connected ({summary}).",
+                                summary = report.summary()
+                            ),
                         );
                     }
                 }
@@ -1274,9 +1293,9 @@ fn start_revert_with(tx: PreparedTx, model: &Rc<RefCell<AppModel>>, widgets: &Rc
                     log_failure(&paths, "revert", &failure);
                     toast(
                         &widgets,
-                        format!(
-                            "Could not revert the layout; the watchdog will retry: {}",
-                            failure.short
+                        tr!(
+                            "Could not revert the layout; the watchdog will retry: {reason}",
+                            reason = failure.short
                         ),
                     );
                 }
@@ -1295,14 +1314,14 @@ fn check_stale_transactions(model: &Rc<RefCell<AppModel>>, widgets: &Rc<Widgets>
     };
 
     let dialog = adw::AlertDialog::new(
-        Some("Restore a previous layout?"),
-        Some(
+        Some(&tr!("Restore a previous layout?")),
+        Some(&tr!(
             "kanshi-gtk4 found an interrupted display change. Restore the layout that was in \
-             use before it, or discard the pending transaction?",
-        ),
+             use before it, or discard the pending transaction?"
+        )),
     );
-    dialog.add_response("discard", "Discard");
-    dialog.add_response("restore", "Restore layout");
+    dialog.add_response("discard", &tr!("Discard"));
+    dialog.add_response("restore", &tr!("Restore layout"));
     dialog.set_response_appearance("restore", adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some("restore"));
     dialog.set_close_response("discard");
@@ -1321,7 +1340,10 @@ fn check_stale_transactions(model: &Rc<RefCell<AppModel>>, widgets: &Rc<Widgets>
                     match result {
                         Ok(report) => toast(
                             &widgets2,
-                            format!("Restored the previous layout ({}).", report.summary()),
+                            tr!(
+                                "Restored the previous layout ({summary}).",
+                                summary = report.summary()
+                            ),
                         ),
                         Err(err) => toast(&widgets2, err),
                     }
@@ -1342,7 +1364,7 @@ pub fn build_unavailable(
 ) -> adw::ApplicationWindow {
     let window = adw::ApplicationWindow::builder()
         .application(application)
-        .title("Displays")
+        .title(tr!("Displays"))
         .default_width(640)
         .default_height(480)
         .build();

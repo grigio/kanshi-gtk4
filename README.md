@@ -521,6 +521,24 @@ WLR_BACKENDS=headless WLR_RENDERER=pixman labwc
 It provides one virtual output; real multi-output testing needs two monitors
 or a second virtual output.
 
+### Translations
+
+User-visible strings are written in English and wrapped in `tr!`. Italian is
+bundled as a reference translation; adding another language needs GNU gettext
+(only for the maintenance step, not for building):
+
+```sh
+i18n/update.sh fr          # refresh the POT and create i18n/fr.po
+$EDITOR i18n/fr.po
+i18n/update.sh             # refresh the POT template and merge every catalog
+LANGUAGE=fr cargo run       # preview the translation
+```
+
+`build.rs` compiles `i18n/*.po` into MO files with plain Rust, so neither
+`msgfmt` nor installed catalogs are needed to build or run the app. At runtime
+gettext is asked first (so distro catalogs in `/usr/share/locale` work), then
+the embedded catalogs are used as a fallback.
+
 ## References
 
 - [kanshi](https://gitlab.freedesktop.org/emersion/kanshi) — `man kanshi`,
