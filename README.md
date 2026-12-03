@@ -315,12 +315,14 @@ The app owns only a marked block at the top of `~/.config/kanshi/config`.
 # Default when eDP-1 + DP-1 are connected
 profile auto-extend {
 	output eDP-1 {
+		enable
 		mode 3120x2080@120
 		position 0,0
 		scale 2
 		transform normal
 	}
 	output DP-1 {
+		enable
 		mode 1920x1200@60
 		position 1560,0
 		scale 1.5
@@ -331,6 +333,7 @@ profile auto-extend {
 # Default when only eDP-1 is connected
 profile auto-single {
 	output eDP-1 {
+		enable
 		mode 3120x2080@120
 		position 0,0
 		scale 2
@@ -349,8 +352,10 @@ block is inserted at the top and the old content is kept below
 kanshi uses first-match-wins: a profile matches only when every connected head
 is listed and every listed output matches a head. The generated block is
 therefore first in the file, and within each output set the chosen layout is
-first. Every connected output appears in every profile, either configured or
-`output NAME disable`.
+first. Every connected output appears in every profile, either configured with
+an explicit `enable` directive or `output NAME disable`. The explicit `enable`
+matters: kanshi otherwise keeps whatever state a head had, so a fallback
+profile applied after "External only" would leave the internal panel off.
 
 Profiles are named `auto-<layout>` (`auto-single`, `auto-extend`,
 `auto-mirror`, `auto-external-only`, `auto-custom`); a sanitised set suffix is

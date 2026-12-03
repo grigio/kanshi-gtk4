@@ -389,6 +389,12 @@ fn render_profile(name: &str, comment: &str, plan: &LayoutPlan, native_mirror: b
             continue;
         }
         text.push_str(&format!("\toutput {output_name} {{\n"));
+        // kanshi keeps a head's current state unless the profile says
+        // `enable` or `disable`. After "External only" turned the panel
+        // off, a fallback profile with a bare `output eDP-1 { ... }`
+        // would leave it dark when the cable is unplugged. Always state
+        // the intent so hotplugging cannot inherit a stale enabled bit.
+        text.push_str("\t\tenable\n");
         if output.mode.custom {
             text.push_str(&format!("\t\tmode --custom {}\n", output.mode.to_kanshi()));
         } else {
@@ -651,6 +657,66 @@ mod tests {
         let first_profile = block.find("profile auto-extend").unwrap();
         let second_profile = block.find("profile auto-single").unwrap();
         assert!(first_profile < second_profile);
+    }
+
+    /// The body of one generated profile, up to the next profile.
+    fn profile_block<'a>(block: &'a str, name: &str) -> &'a str {
+        let marker = format!("profile {name} {{");
+        let start = block
+            .find(&marker)
+            .unwrap_or_else(|| panic!("missing {name}"));
+        block[start..].split("\nprofile ").next().unwrap()
+    }
+
+    #[test]
+    fn every_enabled_output_is_explicitly_enabled() {
+        // kanshi inherits the head's state when a profile output has neither
+        // `enable` nor `disable`. After External only, the fallback profiles
+        // would otherwise keep the panel (or every head) dark on hotplug.
+        let mut state = AppState::default();
+        let panel = live_output("eDP-1", 3120, 2080, 120_000, 2.0);
+        state.seed_internal_single(std::slice::from_ref(&panel));
+
+        let live = two_live();
+        let mut scales = BTreeMap::new();
+        scales.insert("eDP-1".to_string(), 2.0);
+        scales.insert("DP-1".to_string(), 1.5);
+        let plan = LayoutPlan::from_outputs(
+            &live,
+            LayoutKind::ExternalOnly,
+            Some("eDP-1"),
+            Some("DP-1"),
+            &scales,
+        );
+        let current = CurrentLayout::new("eDP-1+DP-1".into(), plan, live, scales);
+        let block = generate_managed_block(&state, Some(&current), false);
+
+        // Each configured output must ask for `enable`; disabled outputs keep
+        // using `disable`.
+        let configured = block
+            .lines()
+            .filter(|line| line.starts_with("\toutput ") && line.ends_with(" {"))
+            .count();
+        assert!(configured > 0);
+        assert_eq!(block.matches("\n\t\tenable\n").count(), configured);
+
+        let external_only = profile_block(&block, "auto-external-only");
+        assert!(external_only.contains("\toutput DP-1 {\n\t\tenable\n"));
+        assert!(external_only.contains("\toutput eDP-1 disable\n"));
+        assert!(!external_only.contains("output eDP-1 {\n\t\tenable"));
+
+        // This is the profile kanshi applies when the HDMI cable is pulled.
+        let fallback = profile_block(&block, "auto-single--edp-1");
+        assert!(
+            fallback.contains("\toutput eDP-1 {\n\t\tenable\n"),
+            "{fallback}"
+        );
+        assert!(!fallback.contains("disable"));
+
+        // The other single-panel profile, in the two-head set, must do it too.
+        let single = profile_block(&block, "auto-single");
+        assert!(single.contains("\toutput eDP-1 {\n\t\tenable\n"));
+        assert!(single.contains("\toutput DP-1 disable\n"));
     }
 
     #[test]
