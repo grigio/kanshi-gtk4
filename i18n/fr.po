@@ -1,0 +1,634 @@
+# French translations for kanshi-gtk4 package.
+# Copyright (C) 2026 grigio
+# This file is distributed under the same license as the kanshi-gtk4 package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kanshi-gtk4 0.6.1\n"
+"Report-Msgid-Bugs-To: https://github.com/grigio/kanshi-gtk4/issues\n"
+"POT-Creation-Date: 2026-12-03 08:39+0100\n"
+"PO-Revision-Date: 2026-12-05 08:26+0000\n"
+"Last-Translator: GPT5.6+Ipoupaille\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/application.rs:76
+msgid "Could not read the display configuration"
+msgstr "Impossible de lire la configuration des écrans"
+
+#: src/application.rs:78
+#, rust-format
+msgid ""
+"{error}\n"
+"\n"
+"This app speaks zwlr_output_manager_v1 directly. Check that the compositor "
+"supports it (labwc, sway, niri and Hyprland do; GNOME and KDE do not)."
+msgstr ""
+"{error}\n"
+"\n"
+"Cette application communique directement avec zwlr_output_manager_v1. Vérifiez "
+"que le compositeur le prend en charge (c’est le cas de labwc, sway, niri et "
+"Hyprland, mais pas de GNOME ni KDE)."
+
+#: src/application.rs:94
+msgid "Output management is not available."
+msgstr "La gestion des sorties vidéo n’est pas disponible."
+
+#: src/application.rs:97
+msgid "Output management is not available"
+msgstr "La gestion des sorties vidéo n’est pas disponible"
+
+#: src/application.rs:99
+#, rust-format
+msgid ""
+"{reason}\n"
+"\n"
+"This app needs a Wayland compositor that implements zwlr_output_manager_v1, "
+"the output-management protocol from wlroots (labwc, sway, niri and Hyprland "
+"provide it). GNOME and KDE do not, so outputs cannot be changed there."
+msgstr ""
+"{reason}\n"
+"\n"
+"Cette application nécessite un compositeur Wayland qui implémente "
+"zwlr_output_manager_v1, le protocole de gestion des sorties de wlroots (fourni "
+"par labwc, sway, niri et Hyprland). GNOME et KDE ne l’implémentent pas ; les "
+"sorties ne peuvent donc pas y être modifiées."
+
+#: src/apply.rs:95
+#, rust-format
+msgid "{name}: not connected"
+msgstr "{name} : non connecté"
+
+#: src/apply.rs:100
+#, rust-format
+msgid "{name}: wanted {wanted}, got {got}"
+msgstr "{name} : valeur attendue {wanted}, valeur obtenue {got}"
+
+#: src/apply.rs:112
+#, rust-format
+msgid "{name}: wanted mode {wanted}, got {got}"
+msgstr "{name} : mode attendu {wanted}, mode obtenu {got}"
+
+#: src/apply.rs:120
+#, rust-format
+msgid "{name}: wanted scale {wanted}, got {got}"
+msgstr "{name} : échelle attendue {wanted}, échelle obtenue {got}"
+
+#: src/apply.rs:137
+#, rust-format
+msgid ""
+"{name}: wanted {wanted_x},{wanted_y} relative to {anchor}, got {got_x},"
+"{got_y}"
+msgstr ""
+"{name} : position attendue {wanted_x},{wanted_y} par rapport à {anchor}, "
+"position obtenue {got_x},{got_y}"
+
+#: src/apply.rs:149
+#, rust-format
+msgid "{name}: wanted transform {wanted}, got {got}"
+msgstr "{name} : transformation attendue {wanted}, transformation obtenue {got}"
+
+#: src/apply.rs:157
+msgid "no visible difference"
+msgstr "aucune différence visible"
+
+#: src/apply.rs:266
+#, rust-format
+msgid ""
+"The connected displays changed (expected {expected}, found {found}). Refresh "
+"and try again."
+msgstr ""
+"Les écrans connectés ont changé ({expected} attendus, {found} détectés). "
+"Actualisez, puis réessayez."
+
+#: src/apply.rs:424
+#, rust-format
+msgid "restored: {summary}"
+msgstr "restauré : {summary}"
+
+#: src/apply.rs:426
+#, rust-format
+msgid "restore failed: {error}"
+msgstr "échec de la restauration : {error}"
+
+#: src/apply.rs:431
+#, rust-format
+msgid "The displays did not accept the new layout ({mismatch}); {detail}."
+msgstr "Les écrans n’ont pas accepté la nouvelle disposition ({mismatch}) ; {detail}."
+
+#: src/apply.rs:500
+msgid "The kanshi config is not writable, so the layout was not saved."
+msgstr "La configuration de kanshi n’est pas accessible en écriture ; la disposition n’a donc pas été enregistrée."
+
+#: src/apply.rs:521
+msgid ""
+"kanshi is not installed; the layout applies now but will not be restored at "
+"login."
+msgstr ""
+"kanshi n’est pas installé ; la disposition est appliquée maintenant, mais ne "
+"sera pas restaurée à la connexion."
+
+#: src/apply.rs:525
+msgid ""
+"kanshi is not running; start it or add it to autostart to re-apply this "
+"layout at login."
+msgstr ""
+"kanshi n’est pas en cours d’exécution ; démarrez-le ou ajoutez-le au démarrage "
+"automatique pour réappliquer cette disposition à la connexion."
+
+#: src/apply.rs:530
+msgid "The display state changed after saving."
+msgstr "L’état des écrans a changé après l’enregistrement."
+
+#: src/apply.rs:551
+msgid "kanshi is not installed; this layout will not re-apply at login."
+msgstr "kanshi n’est pas installé ; cette disposition ne sera pas réappliquée à la connexion."
+
+#: src/apply.rs:555
+msgid "kanshi is not running; the layout will apply now but not at login."
+msgstr "kanshi n’est pas en cours d’exécution ; la disposition sera appliquée maintenant, mais pas à la connexion."
+
+#: src/apply.rs:559
+msgid "The kanshi config is not writable; the layout will not be saved."
+msgstr "La configuration de kanshi n’est pas accessible en écriture ; la disposition ne sera pas enregistrée."
+
+#: src/backend/native.rs:152 src/backend/native.rs:469
+msgid "the compositor advertised a head without a name"
+msgstr "le compositeur a signalé une sortie sans nom"
+
+#: src/backend/native.rs:396
+msgid "connecting to the Wayland compositor (is WAYLAND_DISPLAY set?)"
+msgstr "connexion au compositeur Wayland (la variable WAYLAND_DISPLAY est-elle définie ?)"
+
+#: src/backend/native.rs:399
+msgid "reading the Wayland registry"
+msgstr "lecture du registre Wayland"
+
+#: src/backend/native.rs:405 src/backend/wlr_randr.rs:216
+msgid ""
+"This compositor does not support zwlr_output_manager_v1. The protocol comes "
+"from wlroots: labwc, sway, niri and Hyprland provide it. GNOME (Mutter) and "
+"KDE (KWin) do not, so this app cannot change outputs there."
+msgstr ""
+"Ce compositeur ne prend pas en charge zwlr_output_manager_v1. Ce protocole "
+"provient de wlroots : labwc, sway, niri et Hyprland le fournissent. GNOME "
+"(Mutter) et KDE (KWin) ne le fournissent pas ; cette application ne peut donc "
+"pas y modifier les sorties."
+
+#: src/backend/native.rs:413
+msgid "the compositor advertises an unsupported zwlr_output_manager_v1 version"
+msgstr "le compositeur annonce une version non prise en charge de zwlr_output_manager_v1"
+
+#: src/backend/native.rs:432
+msgid "the compositor did not report its output configuration"
+msgstr "le compositeur n’a pas transmis la configuration de ses sorties"
+
+#: src/backend/native.rs:444
+msgid "the compositor did not send a configuration serial"
+msgstr "le compositeur n’a pas envoyé de numéro de série de configuration"
+
+#: src/backend/native.rs:460
+#, rust-format
+msgid "{name} is not connected"
+msgstr "{name} n’est pas connecté"
+
+#: src/backend/native.rs:523
+msgid "the compositor did not answer the configuration request"
+msgstr "le compositeur n’a pas répondu à la demande de configuration"
+
+#: src/backend/native.rs:543
+msgid "the compositor rejected the display configuration"
+msgstr "le compositeur a rejeté la configuration des écrans"
+
+#: src/backend/native.rs:568 src/backend/wlr_randr.rs:194
+msgid ""
+"No Wayland session detected. This app needs a Wayland compositor that "
+"implements zwlr_output_manager_v1 (labwc, sway, niri, Hyprland, …)."
+msgstr ""
+"Aucune session Wayland détectée. Cette application nécessite un compositeur "
+"Wayland qui implémente zwlr_output_manager_v1 (labwc, sway, niri, Hyprland…)."
+
+#: src/backend/native.rs:577
+#, rust-format
+msgid "The compositor did not answer the output-management protocol: {error}"
+msgstr "Le compositeur n’a pas répondu au protocole de gestion des sorties : {error}"
+
+#: src/backend/wlr_randr.rs:186
+#, rust-format
+msgid ""
+"wlr-randr was not found ({program}). Install it with: sudo pacman -S wlr-"
+"randr"
+msgstr ""
+"wlr-randr est introuvable ({program}). Installez-le avec : sudo pacman -S wlr-"
+"randr"
+
+#: src/backend/wlr_randr.rs:231
+#, rust-format
+msgid "The compositor did not answer wlr-randr: {error}"
+msgstr "Le compositeur n’a pas répondu à wlr-randr : {error}"
+
+#: src/backend/wlr_randr.rs:243
+#, rust-format
+msgid "wlr-randr --json failed: {error}"
+msgstr "Échec de wlr-randr --json : {error}"
+
+#: src/backend/wlr_randr.rs:259
+#, rust-format
+msgid "Dry run failed: {error}"
+msgstr "Échec de la simulation : {error}"
+
+#: src/backend/wlr_randr.rs:275
+#, rust-format
+msgid "Displays changed during apply, please try again ({message})"
+msgstr "Les écrans ont changé pendant l’application ; veuillez réessayer ({message})"
+
+#: src/backend/wlr_randr.rs:280
+#, rust-format
+msgid "wlr-randr failed: {message}"
+msgstr "Échec de wlr-randr : {message}"
+
+#: src/kanshi/ctl.rs:49
+#, rust-format
+msgid "kanshi running · current profile: {profile}"
+msgstr "kanshi en cours d’exécution · profil actuel : {profile}"
+
+#: src/kanshi/ctl.rs:52
+msgid "kanshi running"
+msgstr "kanshi en cours d’exécution"
+
+#: src/kanshi/ctl.rs:55
+msgid ""
+"kanshi not running · this layout applies now but will not re-apply at login"
+msgstr ""
+"kanshi n’est pas en cours d’exécution · cette disposition est appliquée "
+"maintenant, mais ne le sera pas de nouveau à la connexion"
+
+#: src/kanshi/ctl.rs:57
+msgid "kanshi not installed · this layout applies now but will not persist"
+msgstr "kanshi n’est pas installé · cette disposition est appliquée maintenant, mais ne sera pas conservée"
+
+#: src/kanshi/ctl.rs:101
+#, rust-format
+msgid "kanshictl reload failed: {error}"
+msgstr "Échec du rechargement par kanshictl : {error}"
+
+#: src/kanshi/ctl.rs:119
+msgid "generated profiles cannot be written"
+msgstr "les profils générés ne peuvent pas être écrits"
+
+#: src/kanshi/ctl.rs:133
+#, rust-format
+msgid "kanshictl status failed: {error}"
+msgstr "Échec de la commande d’état de kanshictl : {error}"
+
+#: src/kanshi/ctl.rs:158
+#, rust-format
+msgid ""
+"kanshi reads {effective} but the app writes {managed}; applying through the "
+"native protocol"
+msgstr ""
+"kanshi lit {effective}, mais l’application écrit dans {managed} ; application "
+"via le protocole natif"
+
+#: src/kanshi/ctl.rs:168
+#, rust-format
+msgid "{path} is not writable, applying through the native protocol"
+msgstr "{path} n’est pas accessible en écriture ; application via le protocole natif"
+
+#: src/model/layout.rs:71
+msgid "Laptop only"
+msgstr "Ordinateur portable uniquement"
+
+#: src/model/layout.rs:72
+msgid "Extend"
+msgstr "Étendre"
+
+#: src/model/layout.rs:73
+msgid "Mirror"
+msgstr "Dupliquer"
+
+#: src/model/layout.rs:74
+msgid "External only"
+msgstr "Écran externe uniquement"
+
+#: src/model/layout.rs:75
+msgid "Custom"
+msgstr "Personnalisée"
+
+#: src/model/layout.rs:82
+msgid "Use only the laptop panel"
+msgstr "Utiliser uniquement l’écran de l’ordinateur portable"
+
+#: src/model/layout.rs:83
+msgid "Put the external display next to the laptop"
+msgstr "Placer l’écran externe à côté de celui de l’ordinateur portable"
+
+#: src/model/layout.rs:84
+msgid "Show the same picture on both displays"
+msgstr "Afficher la même image sur les deux écrans"
+
+#: src/model/layout.rs:85
+msgid "Turn the laptop panel off"
+msgstr "Éteindre l’écran de l’ordinateur portable"
+
+#: src/model/layout.rs:86
+msgid "Keep the current positions"
+msgstr "Conserver les positions actuelles"
+
+#: src/model/layout.rs:455
+msgid "At least one output must be enabled."
+msgstr "Au moins une sortie doit être activée."
+
+#: src/model/layout.rs:461
+#, rust-format
+msgid "Output {name} is connected but missing from the plan."
+msgstr "La sortie {name} est connectée, mais absente de la disposition."
+
+#: src/model/layout.rs:467
+msgid "Duplicate output names in the plan."
+msgstr "Des noms de sorties sont en double dans la disposition."
+
+#: src/model/layout.rs:473
+#, rust-format
+msgid "{name} is no longer connected."
+msgstr "{name} n’est plus connecté."
+
+#: src/model/layout.rs:478
+#, rust-format
+msgid "{name}: scale {scale} is outside 0.5–3.0."
+msgstr "{name} : l’échelle {scale} est en dehors de la plage 0,5 à 3,0."
+
+#: src/model/layout.rs:486
+#, rust-format
+msgid "{name}: no mode selected."
+msgstr "{name} : aucun mode sélectionné."
+
+#: src/model/layout.rs:492
+#, rust-format
+msgid "{name}: custom mode {mode} is too large."
+msgstr "{name} : le mode personnalisé {mode} est trop grand."
+
+#: src/model/layout.rs:499
+#, rust-format
+msgid "{name}: mode {mode} is not advertised by the output."
+msgstr "{name} : le mode {mode} n’est pas annoncé par la sortie."
+
+#: src/model/layout.rs:509
+#, rust-format
+msgid "{name}: invalid logical size."
+msgstr "{name} : taille logique non valide."
+
+#: src/model/layout.rs:532
+#, rust-format
+msgid "{first} and {second} overlap."
+msgstr "{first} et {second} se chevauchent."
+
+#: src/model/layout.rs:561
+#, rust-format
+msgid ""
+"Mirror is approximate: {external} shows a {ew}×{eh} area of the {pw}×{ph} "
+"desktop."
+msgstr ""
+"La duplication est approximative : {external} affiche une zone de {ew}×{eh} "
+"du bureau de {pw}×{ph}."
+
+#: src/ui/countdown.rs:48 src/ui/countdown.rs:58
+msgid "Keep this display layout?"
+msgstr "Conserver cette disposition des écrans ?"
+
+#: src/ui/countdown.rs:66
+msgid "Reverting automatically…"
+msgstr "Rétablissement automatique…"
+
+#: src/ui/countdown.rs:86
+msgid "Revert"
+msgstr "Rétablir"
+
+#: src/ui/countdown.rs:88
+msgid "Keep"
+msgstr "Conserver"
+
+#: src/ui/output_row.rs:68
+msgid ""
+"Resolution — entries marked (custom) are lower sizes requested from the "
+"compositor"
+msgstr ""
+"Résolution — les entrées marquées « personnalisée » sont des tailles "
+"inférieures demandées au compositeur"
+
+#: src/ui/output_row.rs:76
+msgid "On"
+msgstr "Activé"
+
+#: src/ui/output_row.rs:86
+msgid "Refresh rate"
+msgstr "Fréquence de rafraîchissement"
+
+#: src/ui/output_row.rs:92
+msgid "Scale"
+msgstr "Échelle"
+
+#: src/ui/output_row.rs:99
+msgid "Rotation"
+msgstr "Rotation"
+
+#: src/ui/output_row.rs:104
+msgid "Adaptive sync"
+msgstr "Synchronisation adaptative"
+
+#: src/ui/output_row.rs:105
+msgid "Variable refresh rate (VRR), when supported"
+msgstr "Fréquence de rafraîchissement variable (VRR), si elle est prise en charge"
+
+#: src/ui/output_row.rs:355
+#, rust-format
+msgid "{width} × {height} (custom)"
+msgstr "{width} × {height} (personnalisée)"
+
+#: src/ui/output_row.rs:357
+#, rust-format
+msgid "{width} × {height}"
+msgstr "{width} × {height}"
+
+#: src/ui/output_row.rs:381
+#, rust-format
+msgid "{refresh} Hz"
+msgstr "{refresh} Hz"
+
+#: src/ui/output_row.rs:441
+msgid "Connected display"
+msgstr "Écran connecté"
+
+#: src/ui/output_row.rs:452
+msgid " · live"
+msgstr " · en direct"
+
+#: src/ui/output_row.rs:447
+#, rust-format
+msgid "{description} · {mode} · scale {scale}{live}"
+msgstr "{description} · {mode} · échelle {scale}{live}"
+
+#: src/ui/output_row.rs:458
+#, rust-format
+msgid "{description} · disabled"
+msgstr "{description} · désactivé"
+
+#: src/ui/preview.rs:222
+msgid "No layout to preview"
+msgstr "Aucune disposition à prévisualiser"
+
+#: src/ui/preview.rs:226
+msgid "All displays are turned off"
+msgstr "Tous les écrans sont éteints"
+
+#: src/ui/preview.rs:311
+msgid "drag to move · logical coordinates"
+msgstr "faire glisser pour déplacer · coordonnées logiques"
+
+#: src/ui/window.rs:321
+msgid "No built-in display detected"
+msgstr "Aucun écran intégré détecté"
+
+#: src/ui/window.rs:322
+msgid "No external display connected"
+msgstr "Aucun écran externe connecté"
+
+#: src/ui/window.rs:323
+msgid "Connect a second display"
+msgstr "Connectez un second écran"
+
+#: src/ui/window.rs:389
+msgid "Fix the highlighted problems first"
+msgstr "Corrigez d’abord les problèmes signalés"
+
+#: src/ui/window.rs:391
+msgid "No changes to apply"
+msgstr "Aucune modification à appliquer"
+
+#: src/ui/window.rs:393 src/ui/window.rs:457
+msgid "Apply this layout (Ctrl+Enter)"
+msgstr "Appliquer cette disposition (Ctrl+Entrée)"
+
+#: src/ui/window.rs:412
+msgid "No displays detected. Connect a monitor and refresh."
+msgstr "Aucun écran détecté. Connectez un moniteur, puis actualisez."
+
+#: src/ui/window.rs:417
+msgid " · waiting for confirmation"
+msgstr " · en attente de confirmation"
+
+#: src/ui/window.rs:423
+#, rust-format
+msgid " · output protocol v{version}"
+msgstr " · protocole de sortie v{version}"
+
+#: src/ui/window.rs:426
+#, rust-format
+msgid "Applying through {engine}{protocol}"
+msgstr "Application via {engine}{protocol}"
+
+#: src/ui/window.rs:438 src/ui/window.rs:444 src/ui/window.rs:499
+#: src/ui/window.rs:599 src/ui/window.rs:1367
+msgid "Displays"
+msgstr "Écrans"
+
+#: src/ui/window.rs:444
+msgid "Arrange and save the layout"
+msgstr "Organiser et enregistrer la disposition"
+
+#: src/ui/window.rs:452
+msgid "About Displays"
+msgstr "À propos d’Écrans"
+
+#: src/ui/window.rs:455
+msgid "Apply"
+msgstr "Appliquer"
+
+#: src/ui/window.rs:470
+msgid "Layout"
+msgstr "Disposition"
+
+#: src/ui/window.rs:477
+msgid "Preview"
+msgstr "Aperçu"
+
+#: src/ui/window.rs:490
+msgid "Drag the external display; it snaps to the closest edge."
+msgstr "Faites glisser l’écran externe ; il s’aligne sur le bord le plus proche."
+
+#: src/ui/window.rs:501
+msgid ""
+"Click a display to change its resolution, refresh rate, scale and rotation."
+msgstr ""
+"Cliquez sur un écran pour modifier sa résolution, sa fréquence de "
+"rafraîchissement, son échelle et sa rotation."
+
+#: src/ui/window.rs:603
+msgid "Arrange displays and save the layout as a kanshi profile"
+msgstr "Organiser les écrans et enregistrer la disposition comme profil kanshi"
+
+#: src/ui/window.rs:1082
+msgid "A display was disconnected; reverting the pending layout."
+msgstr "Un écran a été déconnecté ; rétablissement de la disposition en attente."
+
+#: src/ui/window.rs:1108
+msgid "The current layout is already applied."
+msgstr "La disposition actuelle est déjà appliquée."
+
+#: src/ui/window.rs:1185
+#, rust-format
+msgid "Could not apply the layout: {reason}"
+msgstr "Impossible d’appliquer la disposition : {reason}"
+
+#: src/ui/window.rs:1219
+msgid "Layout saved."
+msgstr "Disposition enregistrée."
+
+#: src/ui/window.rs:1230
+#, rust-format
+msgid "Could not save the layout: {reason}"
+msgstr "Impossible d’enregistrer la disposition : {reason}"
+
+#: src/ui/window.rs:1280
+msgid "Reverted to the previous layout."
+msgstr "La disposition précédente a été rétablie."
+
+#: src/ui/window.rs:1285
+#, rust-format
+msgid "Reverted what was still connected ({summary})."
+msgstr "La configuration des écrans encore connectés a été rétablie ({summary})."
+
+#: src/ui/window.rs:1297
+#, rust-format
+msgid "Could not revert the layout; the watchdog will retry: {reason}"
+msgstr "Impossible de rétablir la disposition ; le contrôleur réessaiera : {reason}"
+
+#: src/ui/window.rs:1317
+msgid "Restore a previous layout?"
+msgstr "Restaurer une disposition précédente ?"
+
+#: src/ui/window.rs:1319
+msgid ""
+"kanshi-gtk4 found an interrupted display change. Restore the layout that was "
+"in use before it, or discard the pending transaction?"
+msgstr ""
+"kanshi-gtk4 a détecté une modification des écrans interrompue. Restaurer la "
+"disposition utilisée auparavant ou abandonner l’opération en attente ?"
+
+#: src/ui/window.rs:1323
+msgid "Discard"
+msgstr "Abandonner"
+
+#: src/ui/window.rs:1324
+msgid "Restore layout"
+msgstr "Restaurer la disposition"
+
+#: src/ui/window.rs:1344
+#, rust-format
+msgid "Restored the previous layout ({summary})."
+msgstr "La disposition précédente a été restaurée ({summary})."

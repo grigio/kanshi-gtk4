@@ -1,6 +1,12 @@
 [Desktop Entry]
 Name=Displays
+Name[fr]=Écrans
+Name[it]=Schermi
+
 Comment=Arrange displays and save the layout to kanshi
+Comment[fr]=Organisez les écrans et enregistrez la disposition dans kanshi
+Comment[it]=Disponi gli schermi e salva la disposizione in kanshi
+
 Exec=kanshi-gtk4
 Icon=io.github.kanshi_gtk4
 Terminal=false
